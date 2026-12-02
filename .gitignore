@@ -1,3 +1,7 @@
 *.csv
 reddit_arctic/
-derived/
+derived/.venv/
+
+.venv/
+.DS_Store
+**/.DS_Store
