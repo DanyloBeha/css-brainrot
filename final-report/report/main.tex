@@ -1,0 +1,587 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,longtable,xcolor,enumitem,float,amsmath,caption,placeins}
+\usepackage[skins]{tcolorbox}
+\usepackage{hyperref}
+
+% All figures are original outputs of our exploratory notebooks (copied by analysis/extract_eda_figures.py)
+\graphicspath{{../figures/eda/}}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!70!black,
+  pdftitle={The Brainrot Paradox: Doomscrolling Correlates with Worse Wellbeing and Attention but Not with Linguistic Decline},pdfauthor={FightClub: Danylo Beha, Ivan Krutkevych, Daria Zasko}}
+\captionsetup{font=small,labelfont=bf,labelsep=colon,skip=6pt}
+\setlist{itemsep=1pt,topsep=3pt}
+\pagestyle{plain}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{tocdepth}{2}
+
+% \fig{file}{width}{caption}{label}
+\newcommand{\fig}[4]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=#2\linewidth,height=0.4\textheight,keepaspectratio]{#1.png}
+  \caption{#3}\label{#4}
+  \end{figure}}
+
+\newcommand{\githuburl}{https://github.com/DanyloBeha/css-brainrot}
+\newcommand{\datasetsurl}{https://drive.google.com/drive/u/0/folders/1o38s8R9B0Hpvp8NfvcEPVcnokKiKVe0d}
+
+\newcommand{\validationresults}{%
+  \IfFileExists{generated/validation_text.tex}{\input{generated/validation_text.tex}}{%
+  \begin{tcolorbox}[colback=orange!6,colframe=orange!70!black,boxrule=0.6pt,arc=0pt,left=6pt,right=6pt]
+  \small\textbf{Validation results pending.} Fill \texttt{validation/sentiment\_sheet.csv} and
+  \texttt{validation/keyword\_sheet.csv}, then run \texttt{analysis/validation\_score.py}.
+  \end{tcolorbox}}}
+
+\begin{document}
+
+% ================================================================= title page
+\begin{titlepage}
+\centering
+National University of Kyiv-Mohyla Academy\par
+\vspace{0.7cm}
+Faculty of Informatics\par
+\vspace{7.2cm}
+{\LARGE\bfseries The Brainrot Paradox:\par}
+\vspace{0.35cm}
+{\Large\bfseries Doomscrolling Correlates with Worse Wellbeing\\[2pt] and Attention but Not with Linguistic Decline\par}
+\vspace{0.7cm}
+{\Large Brainrot analysis\par}
+\vfill
+\begin{tabular}{@{}r@{\hspace{0.6em}}l@{}}
+\textbf{Course:} & Computational Social Science\\
+\textbf{Team:} & FightClub\\
+\textbf{Members:} & Danylo Beha, Ivan Krutkevych, Daria Zasko\\
+\textbf{Lecturer:} & Andrew Kurochkin\\
+\end{tabular}
+\vspace{5.3cm}
+
+December 2026\par
+\end{titlepage}
+
+% ================================================================= executive summary
+\section*{Executive Summary}
+
+Our topic is the analysis of the impact of doomscrolling and brainrot on people: on how they write, how they
+feel and how they react to crises. ``Brainrot'' became the Oxford Word of the Year in 2024 (Oxford University Press, 2024), but most of what we
+know about it comes from small one-time surveys. We wanted to check it with data. We study the effects of
+doomscrolling with the hypotheses below:
+
+\begin{itemize}
+\item \textbf{H1:} Discourse is getting shorter and simpler, accelerated by the short-form platforms
+\item \textbf{H2:} Wellbeing is getting worse among doomscrollers
+\item \textbf{H3:} Crises intensify doomscrolling and negativity
+\end{itemize}
+
+\textbf{Data.} Each hypothesis is tested with its own dataset (all links:
+\href{\datasetsurl}{datasets}, \href{\githuburl}{GitHub}):
+\begin{enumerate}
+\item \textbf{Reddit}: 9.2 million comments and 1.9 million posts from six subreddits, 2012--2026 (H1, H3)
+\item \textbf{Social Media and Mental Health survey}: 481 respondents (H2)
+\item \textbf{Our questionnaire}: 182 respondents (all hypotheses)
+\end{enumerate}
+
+\textbf{Main findings.}
+\begin{enumerate}
+\item \textbf{Discourse is not getting shorter or simpler.} Short-form subreddits write shorter comments and they
+took over most of Reddit activity after 2019, so Reddit as a whole looks shorter. But inside every community
+comments, sentences and vocabulary stayed the same or even grew.
+\item \textbf{Doomscrollers do feel worse.} Scrolling without purpose is the most common pattern, and it goes
+together with depressive mood, anxiety, poor sleep and loss of control. The strongest consequence is poor focus.
+Visual short-form platforms (TikTok, Instagram, Snapchat) carry the heaviest emotional toll.
+\item \textbf{Crises get people talking, but not more negative.} Talk about doomscrolling grows steadily, with or
+without crises.
+\item \textbf{Our respondents agree.} Most of them want to scroll less, but few blame short videos for worse
+communication.
+\end{enumerate}
+
+\textbf{Why it matters.} The harm of brainrot is real, but it shows up in how people feel and focus, not in how
+they write. The ``average'' comment changed only because the mix of platforms changed. So the fight against
+brainrot should target the habit of purposeless scrolling, not our language.
+
+\medskip
+\noindent\textbf{Main finding: the brainrot paradox. Doomscrolling correlates with worse wellbeing and attention,
+but not with linguistic decline.}
+
+\newpage
+\tableofcontents
+\clearpage
+
+% ================================================================= dataset description and methodology
+\section{Dataset Description \& Methodology}\label{sec:data}
+
+\subsection{Datasets}
+\textbf{Reddit.} We use comments and posts from six subreddits, divided into categories:
+\begin{enumerate}
+\item Short-form: r/memes, r/teenagers
+\item Long-form: r/books, r/explainlikeimfive
+\item Baseline: r/todayilearned
+\item Qualitative: r/nosurf (a community about reducing internet use)
+\end{enumerate}
+The data covers January 2012 to September 2026, so that we also capture the period before short-form content.
+We first read Reddit dumps from a hard drive, but the drive had damaged sectors and froze for hours, so we
+switched to the \href{https://arctic-shift.photon-reddit.com}{Arctic Shift API}. We did not
+download all 346 million comments. Instead, we sampled 10{,}000 comments and 2{,}000 posts per subreddit per month
+from random time slots. Key fields are id, author, timestamp, subreddit, text, score and parent id. To compare
+communities fairly, we weight them by their real monthly number of comments.
+
+\textbf{Surveys.}
+\begin{enumerate}
+\item \href{https://www.kaggle.com/datasets/souvikahmed071/social-media-and-mental-health}{Social Media and Mental
+Health}: 481 answers to a public Google Form (2022), mostly students. It has daily time on social media and twelve
+questions (1--5) about focus, mood, sleep and social comparison. This is our main dataset for H2.
+\item Our questionnaire: 182 answers, eleven questions about watching habits, feelings after scrolling, reasons to
+scroll and the wish to stop (Section~\ref{sec:survey}).
+\item \href{https://osf.io/u9f6h/}{Doomscrolling Study 3}: 502 respondents with validated anxiety and wellbeing
+scales. We use it only as an extra check in Section~\ref{sec:evidence}.
+\end{enumerate}
+
+Table~\ref{tab:datasets} sums up the data we use.
+
+\begin{table}[H]
+\centering\small
+\caption{Datasets used in this report.}\label{tab:datasets}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.1cm}@{}}
+\toprule
+Dataset & Period & Records & Key fields & Used for\\\midrule
+Reddit, six subreddits & Jan 2012 -- Sep 2026 & 8.3M comments, 1.9M posts (cleaned) & id, author, time, subreddit, text, score, parent id & H1, H3\\
+Social Media and Mental Health & Apr -- Nov 2022 & 481 respondents & daily time, 12 questions on focus, mood, sleep & H2\\
+Our questionnaire & Oct 2026 & 182 respondents & 11 questions on habits, feelings, motives & all\\
+Doomscrolling Study 3 & Mar 2021 & 502 respondents & doomscrolling, anxiety and wellbeing scales & check\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Removed datasets.} We also collected four more Kaggle datasets (Sleep \& Doomscrolling
+Habits, Social Media Addiction, Student Social Media \& Mental Health, Reels/Shorts vs.\ Attention Span). During
+exploration we found that they are synthetic: round sizes, evenly spread values and too clean differences between
+groups. One of them even says ``synthetic records'' on its Kaggle page. Since our report is about real people, we
+removed them and rebuilt H2 on the real survey.
+
+\subsection{Pre-processing}
+For Reddit we removed bots, moderator messages, template texts, deleted or empty texts and spam. After cleaning,
+8.3 million comments and 1.9 million posts remain. For the surveys we removed duplicates, normalised text fields and
+replaced impossible values with missing ones.
+
+\subsection{Methods}
+\begin{itemize}
+\item \textbf{H1.} For each subreddit and month we measure words per comment and per sentence, distinct words per
+10{,}000 words, lexical diversity (MTLD; McCarthy and Jarvis, 2010), Lempel--Ziv compression (how repetitive the
+text is; Ziv and Lempel, 1977) and the share of replies. We fit a trend for each series with a 95\% confidence
+interval that accounts for month-to-month dependence (Newey and West, 1987), and we split the change of the pooled
+average into ``the mix of communities changed'' and ``people inside communities changed''.
+\item \textbf{H2.} Spearman correlations and Kruskal--Wallis tests between survey answers, with bootstrap
+confidence intervals; users vs.\ non-users of each platform (Mann--Whitney test).
+\item \textbf{H3.} Four events: the COVID-19 pandemic declaration, the full-scale invasion of Ukraine, the Gaza war
+and the assassination of Charlie Kirk. We compare four weeks after each event with eight weeks before, and repeat
+the same calculation at 400 random dates, correcting for the number of tests (Benjamini and Hochberg, 1995). Tone
+is measured with VADER (Hutto and Gilbert, 2014), events and doomscrolling with keyword lists
+(Appendix~\ref{app:lexicons}).
+\end{itemize}
+
+\subsection{Limitations}
+\begin{itemize}
+\item Six subreddits are not the whole internet, and TikTok or Instagram cannot be observed directly.
+\item Surveys are taken once and are self-reported, so they show links, not causes.
+\item VADER and keyword lists can miss sarcasm and slang; we check them on a labelled sample in
+Section~\ref{sec:evidence}. VADER turns out to be a rough measure, so small changes in tone may stay hidden.
+\item Our questionnaire is a convenience sample of mostly young Ukrainian-speaking respondents.
+\end{itemize}
+
+% ================================================================= research storytelling
+\clearpage
+\section{Research Storytelling}\label{sec:story}
+
+If brainrot is real, where should we see it? We looked in three places: in what people write (H1), in how they
+feel (H2) and in how they react to crises (H3). Let's go through them one by one.
+
+\subsection{H1: Is discourse getting shorter and simpler?}
+Let's start with what people write. Since 2019 short-form subreddits have taken over most of the activity in our
+communities (Figure~\ref{fig:share}): r/memes exploded during COVID-19 and the rise of TikTok, and r/teenagers
+followed.
+
+\fig{share_of_all_comments}{1}{Short-form subreddits took over most of the comments after 2019.}{fig:share}
+
+If discourse is getting shorter, comments should get shorter over time. Figure~\ref{fig:wpc} shows that this is not
+the case. Short-form subreddits have always written shorter comments, but inside each subreddit the length stays
+flat. Comments in r/memes even got longer after 2020.
+
+\fig{words_per_comment}{1}{Short-form subreddits write shorter comments, but comment length does not fall over
+time.}{fig:wpc}
+
+This is a trap for a quick analysis. If we put all comments together, the average comment does get shorter, but
+only because short-form subreddits now write most of the comments. No group of people started writing less. This
+effect is known as Simpson's paradox (Simpson, 1951). We checked the other metrics as well: vocabulary, sentence
+length, compression and the share of replies (Appendix~\ref{app:figures}). None of them shows discourse getting
+simpler. This matches what linguists who study internet language have argued: online writing is changing its
+form, not losing its richness (McCulloch, 2019).
+
+People do not feel it either. In our survey, almost half of respondents say their communication got worse, but only
+a small share blames short videos for it (Figure~\ref{fig:shortvideos}).
+
+\fig{survey_is_it_the_short_videos}{0.64}{Our questionnaire: few people blame short videos for worse
+communication.}{fig:shortvideos}
+
+\textbf{Result for H1.} The hypothesis is not supported. Short-form subreddits write shorter texts and their
+activity grew sharply in 2019--2021, but discourse is not getting shorter or simpler over time, and there is no
+sign that short-form platforms speed up a decline.
+
+\clearpage
+\subsection{H2: Is wellbeing getting worse among doomscrollers?}
+If brainrot does not live in our words, maybe it lives in our heads. For H2 we use the Social Media and Mental
+Health survey. First, how common is doomscrolling? Figure~\ref{fig:purpose} shows that scrolling without any purpose
+is not rare: more than half of respondents do it often or very often.
+
+\fig{h2_purposeless_frequency}{0.92}{Scrolling without purpose is the dominant pattern.}{fig:purpose}
+
+Purposeless scrolling goes hand in hand with worse mood (Figure~\ref{fig:mood}). The more often people scroll
+without a purpose, the more often they feel depressed, worried and compare themselves to others. It also goes
+with more sleep problems (Appendix~\ref{app:figures}). This fits an experiment on Facebook users, where passive
+scrolling, not total time, lowered people's mood (Verduyn et al., 2015).
+
+\fig{h2_purposeless_mood}{0.92}{The more purposeless the scrolling, the worse the mood.}{fig:mood}
+
+Does it matter where people scroll? Figure~\ref{fig:platforms} compares users of each platform. The heaviest
+emotional toll is on visual short-form platforms: TikTok, Instagram and Snapchat. Text-based and long-form
+platforms such as Reddit, Twitter and YouTube show no significant link with depressive mood. A large UK survey of
+young people came to almost the same ranking, with Instagram and Snapchat the most harmful and YouTube the most
+positive (Royal Society for Public Health, 2017). This connects back to H1: short-form platforms do not change how
+we write, but they do change how we feel.
+
+\fig{h2_platforms_emotional_toll}{0.92}{Visual short-form platforms carry the heaviest emotional
+toll.}{fig:platforms}
+
+Next, does more time online mean less control? People who spend more hours on social media get distracted more
+often when they are busy and feel restless without it (Figure~\ref{fig:control}).
+
+\fig{h2_lost_control_by_time}{0.92}{Loss of control and restlessness rise with daily screen time.}{fig:control}
+
+The strongest consequence is focus (Figure~\ref{fig:focus}). People in the high addiction group are much more
+easily distracted, find it harder to concentrate and lose interest in things more often.
+
+\fig{h2_cognitive_drain}{0.92}{Poor focus is the strongest consequence of scrolling addiction.}{fig:focus}
+
+Our own questionnaire tells the same story from the inside: most respondents feel guilty after scrolling, almost
+half feel brain fog, and most want to scroll less (Section~\ref{sec:survey}). So the same pattern appears in two
+independent surveys: scrolling goes together with worse mood and poorer focus, and people notice it themselves.
+
+Two things did not hold. Compulsive scrolling does not make reactions to social comparison more negative
+(Appendix~\ref{app:figures}): people seem to compare themselves more often, not more painfully. And since the survey
+was taken only once, we cannot say whether scrolling causes the bad mood or the bad mood causes scrolling.
+
+\textbf{Result for H2.} The hypothesis is supported. Doomscrollers report worse mood, worse sleep, less control and
+poorer focus, and visual short-form platforms hit hardest. Our questionnaire supports it as well: respondents feel
+guilt and brain fog after scrolling and want to scroll less. The links are moderate in size, which is typical for
+studies of digital technology and wellbeing (Orben and Przybylski, 2019). Direct causality cannot be confirmed.
+
+\clearpage
+\subsection{H3: Do crises intensify doomscrolling and negativity?}
+The last place to look is crises. Why should crises matter at all? Psychology and sociology give several reasons
+why we scroll more when the world feels dangerous. Our brain pays more attention to bad news than to good news
+(negativity bias, Rozin and Royzman, 2001), so under threat we keep scanning for danger. Endless checking works as
+a defense mechanism: it does not solve anything, but it gives a feeling of control over an uncertain situation,
+which is how doomscrolling is usually described (Sharma, Lee and Johnson, 2022). Media dependency theory adds that
+in a crisis people rely on media much more to understand what is happening (Ball-Rokeach and DeFleur, 1976), and
+shocking events make people share their emotions with others to process them together (Rim\'e, 2009). After the
+Boston Marathon bombing, people who followed the news for many hours reported more acute stress than some of those
+who were actually there (Holman, Garfin and Silver, 2014). Our
+questionnaire points the same way: most respondents open the feed to escape something difficult, and many because of
+stress or anxiety. This is why crises are important for our research: if scrolling is a way to cope, a crisis is the
+moment when it should grow the most and leave the strongest traces in what people write.
+
+We took four events: the COVID-19 pandemic declaration, the full-scale invasion of
+Ukraine, the Gaza war and the assassination of Charlie Kirk. First, did the events reach our subreddits?
+Figure~\ref{fig:events} says yes: words about each event rose in almost every community, more than on random dates.
+Only r/todayilearned stayed mostly silent.
+
+\fig{event_words}{1}{Crises reach almost every community.}{fig:events}
+
+But the tone did not become more negative (Figure~\ref{fig:tone} in Appendix~\ref{app:figures}). After the violent
+events the tone dipped a little, but these dips are no bigger than in an ordinary month, and none of them survives a
+correction for multiple tests.
+
+What about doomscrolling itself? In r/nosurf, talk about doomscrolling has been growing for years
+(Figure~\ref{fig:doom}). Crises add only small blips to this steady rise.
+
+\fig{doomscroll_talk}{1}{Talk about doomscrolling grows steadily, with or without crises.}{fig:doom}
+
+People feel it differently. In our survey almost half of respondents say they watch more during crises
+(Figure~\ref{fig:crisis}). Crisis scrolling may be real but silent: people watch more, but do not write
+differently.
+
+\fig{survey_scrolling_in_a_crisis}{0.78}{Our questionnaire: almost half of respondents watch more during
+crises.}{fig:crisis}
+
+\textbf{Result for H3.} The hypothesis is weakly supported. Crises reach the communities, but do not make them
+measurably more negative, and doomscrolling talk grows with or without them. Our tone measure is rough
+(Section~\ref{sec:evidence}), so very small changes in tone could stay hidden.
+
+\subsection{Our Questionnaire}\label{sec:survey}
+To hear the story from people themselves, we ran our own questionnaire: 182 people answered eleven questions about
+their scrolling habits (the full list is at the end of this section). We already used two of its answers, in H1
+(Figure~\ref{fig:shortvideos}) and in H3 (Figure~\ref{fig:crisis}). Here are the answers that explain why people
+scroll and how they feel about it.
+
+First, why do people open the feed at all? Most of them do it to escape a difficult task, and many out of boredom or
+because of background stress (Figure~\ref{fig:why}). Only a few open it to catch up on the news. So scrolling looks
+more like a way to cope than a way to stay informed.
+
+\fig{survey_why_people_open_the_feed}{0.58}{People open the feed mostly to escape a difficult task.}{fig:why}
+
+What do people feel after long scrolling? The most common feelings are guilt about wasted time, emptiness and
+tiredness, while only a few feel relaxed (Figure~\ref{fig:emotions}). Almost half of respondents also feel brain fog
+often or every time (Figure~\ref{fig:fog}), which matches the poor focus we found in H2.
+
+\fig{survey_emotions_after_scrolling}{0.5}{Guilt about wasted time is the most common feeling after
+scrolling.}{fig:emotions}
+
+\fig{survey_brain_fog}{0.5}{Almost half of respondents feel brain fog often or every time after
+scrolling.}{fig:fog}
+
+And people want to change it: most respondents want to scroll less or are already trying to
+(Figure~\ref{fig:wish}).
+
+\fig{survey_wish_to_scroll_less}{0.58}{Most respondents want to scroll less or already try to.}{fig:wish}
+
+\textbf{Result for the questionnaire.} Our questionnaire supports H2: people scroll to escape, feel worse after it
+and want to stop. It also agrees with H1 and H3: few people blame short videos for worse communication, and almost
+half feel they watch more during crises.
+
+\textbf{Questions} (asked in Ukrainian, English translation; 173--182 answers per question):
+\begin{enumerate}[itemsep=0pt,topsep=2pt]\small
+\item Which platforms do you use most often to watch short videos?
+\item On average, how much time per day do you spend watching short videos?
+\item How has your ability to focus on long formats (books, lectures, videos over 15 min) changed?
+\item How often do you feel ``sensory overload'' or brain fog after scrolling?
+\item Which emotions do you feel most often right after long scrolling?
+\item What exactly makes you open the feed?
+\item Do you feel that your watch time increases during crisis situations?
+\item Do you feel that your communication skills have got worse?
+\item Do you link this decline to watching short videos?
+\item Do you want to reduce or completely stop scrolling short videos?
+\item If you want to watch less but can't, what gets in the way most?
+\end{enumerate}
+
+\subsection{Putting it together}
+So what do the three hypotheses tell us together? We expected to find brainrot in how people write online, but we
+did not. The average comment got shorter only because short-form subreddits grew so much, while people inside each
+community still write about as much as they did ten years ago, with the same or even richer vocabulary. Crises
+make people talk about the news, but their comments do not become measurably more negative. The only place where we do see a
+difference is in people themselves: those who often scroll without a purpose say they feel worse, sleep worse and
+find it harder to focus. We call this the brainrot paradox: doomscrolling goes together with worse wellbeing and
+attention, but not with a decline in how people write.
+
+% ================================================================= evidence
+\clearpage
+\section{Evidence for Key Findings}\label{sec:evidence}
+\subsection{Effect sizes and baselines}
+Each key finding was checked against chance, against a baseline or with a second dataset, and all of them come
+from real data, not from the synthetic datasets. Table~\ref{tab:evidence}
+lists the evidence: effect sizes with 95\% confidence intervals, and the check that rules out the most likely
+artefact.
+
+\begin{table}[H]
+\centering\footnotesize\renewcommand{\arraystretch}{1.12}
+\caption{Key findings, effect sizes and checks. $\rho$: Spearman correlation; brackets: 95\% confidence
+interval.}\label{tab:evidence}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+Finding & Effect size & Check\\\midrule
+\multicolumn{3}{@{}l}{\textbf{H1}}\\
+Reddit looks shorter only because of the mix of communities &
+61\% of the fall in mean comment length (2012--2020) comes from the changed mix, 14\% from change inside communities &
+Decomposition weighted by real monthly volumes\\
+No decline inside communities &
+3 of 42 trends point to shorter or simpler text, 25 to longer or richer &
+Trend intervals robust to autocorrelation (Newey--West)\\
+Few blame short videos & 14\% [10\%, 20\%] of respondents & Wilson interval\\\addlinespace
+\multicolumn{3}{@{}l}{\textbf{H2}}\\
+Purposeless scrolling is dominant & 55\% [51\%, 60\%] scroll without purpose often or very often &
+$\chi^2$ test against an even spread, $p<0.001$\\
+Purposeless scrolling and mood &
+depressed $\rho=0.30$ [0.21, 0.38]; worried 0.23 [0.14, 0.32]; sleep problems 0.26 [0.17, 0.35] &
+Bootstrap intervals, Kruskal--Wallis\\
+Loss of control and screen time & restless $\rho=0.39$ [0.31, 0.47]; distracted when busy 0.37 [0.28, 0.45] &
+Bootstrap intervals\\
+Poor focus and addiction &
+easily distracted $\rho=0.63$ [0.56, 0.69]; concentration 0.55 [0.48, 0.61] &
+Partly built in: the addiction index contains ``distracted when busy''\\
+Short-form platforms hit hardest &
+depressed mood higher for TikTok $+0.58$ [0.31, 0.85], Instagram $+0.55$ [0.27, 0.84], Snapchat $+0.52$ [0.28, 0.76];
+Reddit, Twitter, YouTube not significant &
+Mann--Whitney with Benjamini--Hochberg correction over nine platforms\\
+Not supported: reaction to comparison & $\rho=0.08$ [$-0.02$, 0.17] & Interval includes zero\\
+Second dataset (Study 3) & doomscrolling and anxiety $\rho=0.33$ [0.25, 0.41]; holds in every age and usage group &
+Validated scales (GAD-7); partial correlation 0.30\\
+Our questionnaire agrees & guilt after scrolling 63\% [55\%, 69\%]; brain fog often or every time 49\% [42\%, 56\%];
+want to scroll less 87\% [82\%, 91\%] & Wilson intervals; convenience sample\\\addlinespace
+\multicolumn{3}{@{}l}{\textbf{H3}}\\
+Crises reach communities & event words up in 13 of 16 community--event pairs & 400 random dates; all 13 survive
+Benjamini--Hochberg\\
+Tone does not drop & largest dip $-0.05$ on a scale from $-1$ to 1; 3 of 16 outside the random range, 0 after correction &
+400 random dates; VADER is rough (Section 3.2)\\
+Doomscroll talk rises steadily & changes at events stay inside the random-date range & 400 random dates\\
+People feel crisis scrolling & 44\% [37\%, 52\%] watch more during crises & Wilson interval\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Checking the automatic labels}
+Tone and keyword counts are automatic, so we checked them on a blind random sample: 240 comments (40 per
+community) labelled as negative, neutral or positive, and 30 random matches of every keyword list labelled as used
+in the counted sense or not (for example, \emph{Kirk} as Charlie Kirk, not Captain Kirk). We did not have time for a
+full manual labelling, so the reference labels were made by an AI model (Claude) that did not see the VADER scores.
+This is weaker than a check by people, so we treat it as a sanity check, not as ground truth.
+
+\validationresults
+
+\IfFileExists{generated/validation.tex}{\input{generated/validation.tex}}{}
+% ================================================================= conclusion
+\clearpage
+\section{Conclusion}
+
+\subsection{What our research reveals}
+The popular idea of brainrot mixes three claims, and they behave very
+differently in data. How people write online did not get worse: comments, sentences and vocabulary are the same or
+richer than ten years ago. Crises draw attention, but do not measurably change the tone of everyday communities. The real
+effect is inside people: purposeless scrolling goes together with worse mood, worse sleep, less control and, most of
+all, poor focus.
+
+\subsection{Patterns that stood out}
+The shrinking ``average'' comment is a Simpson's paradox created by the rise of
+r/memes and r/teenagers. After its boom, r/memes became more conversational, not less. r/nosurf, a community that
+discusses internet habits, talks about doomscrolling more every year and slowly became more negative. And brainrot
+slang jumped weeks after the Gaza war without any connection to it (Appendix~\ref{app:figures}).
+
+\subsection{The most important insight}
+The brainrot paradox: doomscrolling correlates with worse wellbeing and
+attention, but not with linguistic decline. Any claim that discourse is declining must first
+check whether people changed, or only the platform mix did.
+
+\subsection{What is next}
+We cannot say whether scrolling causes bad mood. Following the same people over time, or
+natural experiments such as app outages and bans, could answer it. One experiment already points in this direction:
+students who limited social media to 30 minutes a day became less lonely and less depressed (Hunt et al., 2018). With full instead of sampled months we could
+rebuild whole threads. News communities and YouTube comments would show whether crises change tone where news is
+discussed. Finally, our questionnaire could be repeated with validated scales and a bigger, random sample.
+
+% ================================================================= references
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\begingroup\small
+\setlength{\parindent}{-1.2em}\setlength{\leftskip}{1.2em}\setlength{\parskip}{2pt}
+
+\noindent\hspace*{-1.2em}Ball-Rokeach, S. J., \& DeFleur, M. L. (1976). A dependency model of mass-media effects. \emph{Communication
+Research}, 3(1), 3--21.
+
+Benjamini, Y., \& Hochberg, Y. (1995). Controlling the false discovery rate: a practical and powerful approach to
+multiple testing. \emph{Journal of the Royal Statistical Society: Series B}, 57(1), 289--300.
+
+Holman, E. A., Garfin, D. R., \& Silver, R. C. (2014). Media's role in broadcasting acute stress following the
+Boston Marathon bombings. \emph{Proceedings of the National Academy of Sciences}, 111(1), 93--98.
+
+Hunt, M. G., Marx, R., Lipson, C., \& Young, J. (2018). No more FOMO: limiting social media decreases loneliness and
+depression. \emph{Journal of Social and Clinical Psychology}, 37(10), 751--768.
+
+Hutto, C. J., \& Gilbert, E. (2014). VADER: a parsimonious rule-based model for sentiment analysis of social media
+text. \emph{Proceedings of the International AAAI Conference on Web and Social Media}, 8(1), 216--225.
+
+McCarthy, P. M., \& Jarvis, S. (2010). MTLD, vocd-D, and HD-D: a validation study of sophisticated approaches to
+lexical diversity assessment. \emph{Behavior Research Methods}, 42(2), 381--392.
+
+McCulloch, G. (2019). \emph{Because Internet: Understanding the New Rules of Language}. Riverhead Books.
+
+Newey, W. K., \& West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation
+consistent covariance matrix. \emph{Econometrica}, 55(3), 703--708.
+
+Orben, A., \& Przybylski, A. K. (2019). The association between adolescent well-being and digital technology use.
+\emph{Nature Human Behaviour}, 3(2), 173--182.
+
+Oxford University Press (2024). \emph{`Brain rot' named Oxford Word of the Year 2024}. Oxford University Press.
+
+Rim\'e, B. (2009). Emotion elicits the social sharing of emotion: theory and empirical review. \emph{Emotion
+Review}, 1(1), 60--85.
+
+Royal Society for Public Health (2017). \emph{\#StatusOfMind: Social media and young people's mental health and
+wellbeing}. London: RSPH.
+
+Rozin, P., \& Royzman, E. B. (2001). Negativity bias, negativity dominance, and contagion. \emph{Personality and
+Social Psychology Review}, 5(4), 296--320.
+
+Sharma, B., Lee, S. S., \& Johnson, B. K. (2022). The dark at the end of the tunnel: doomscrolling on social media
+newsfeeds. \emph{Technology, Mind, and Behavior}, 3(1). Data: \url{https://osf.io/u9f6h/}
+
+Simpson, E. H. (1951). The interpretation of interaction in contingency tables. \emph{Journal of the Royal
+Statistical Society: Series B}, 13(2), 238--241.
+
+Verduyn, P., Lee, D. S., Park, J., Shablack, H., Orvell, A., Bayer, J., Ybarra, O., Jonides, J., \& Kross, E.
+(2015). Passive Facebook usage undermines affective well-being: experimental and longitudinal evidence.
+\emph{Journal of Experimental Psychology: General}, 144(2), 480--488.
+
+Ziv, J., \& Lempel, A. (1977). A universal algorithm for sequential data compression. \emph{IEEE Transactions on
+Information Theory}, 23(3), 337--343.
+
+\endgroup
+
+% ================================================================= appendix
+\clearpage
+\appendix
+\renewcommand{\fig}[4]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=#2\linewidth,height=0.37\textheight,keepaspectratio]{#1.png}
+  \caption{#3}\label{#4}
+  \end{figure}}
+
+\section{Additional Findings}\label{app:figures}
+
+\subsection{H1: other metrics of discourse}
+\fig{distinct_lemmas}{0.88}{Vocabulary is not shrinking: distinct lemmas per 10{,}000 words are flat or rising in
+every subreddit.}{fig:lemmas}
+\fig{words_per_sentence}{0.88}{Sentences are not getting shorter.}{fig:wps}
+\fig{lz_real_text}{0.88}{Lempel--Ziv compression: text is not getting more repetitive.}{fig:lz}
+\fig{share_of_replies}{0.88}{Conversations are not getting shallower; r/memes doubled its share of
+replies.}{fig:replies}
+
+\subsection{H2: sleep and social comparison}
+\fig{h2_sleep_disruption}{0.88}{Purposeless scrolling goes with more frequent sleep problems.}{fig:sleep}
+\fig{h2_comparison_reaction}{0.88}{Not supported: scrolling addiction does not make reactions to social comparison
+more negative.}{fig:comparison}
+
+\subsection{H3: other traces of crises}
+\fig{tone_around_events}{0.88}{The tone after crises stays within the range of an ordinary month.}{fig:tone}
+\fig{crisis_words}{0.88}{Crisis words peak only once, in r/memes after the invasion of Ukraine.}{fig:crisiswords}
+\fig{same_authors_before_after}{0.88}{The same r/nosurf authors write slightly less positively after events; only
+the Kirk change is outside the random range.}{fig:authors}
+\fig{brainrot_words}{0.88}{Brainrot slang jumps weeks after the Gaza war, but the comments are not about the
+war.}{fig:slang}
+\fig{posting_sessions}{0.88}{Posting sessions in r/nosurf barely change; only the Ukraine invasion shows longer
+sessions.}{fig:sessions}
+
+\FloatBarrier
+\section{Within-Community Trends}\label{app:trends}
+\IfFileExists{generated/trends_table.tex}{{\footnotesize\setlength{\tabcolsep}{4pt}\input{generated/trends_table.tex}}}{Run \texttt{analysis/tables.py}.}
+
+\section{Keyword Lists}\label{app:lexicons}
+All matching is case-insensitive on whole words; rates are hits per 10{,}000 words.
+\begin{itemize}
+\item \textbf{Crisis words:} war, pandemic, covid, lockdown, invasion, Ukraine, Gaza, Hamas, Israel, Palestine,
+genocide, terror, shooting, assassination, crisis, recession, famine, refugees, earthquake, hurricane.
+\item \textbf{Event words:} COVID-19: covid, pandemic, lockdown. Ukraine: Ukraine, Russia, Putin, invasion. Gaza:
+Gaza, Hamas, Israel, Palestine. Kirk: Kirk, Turning Point, assassination.
+\item \textbf{Doomscroll mentions:} doomscroll*, doom scroll*, doomsurf*, doom surf*.
+\item \textbf{Brainrot slang:} rizz, skibidi, gyatt, brain rot / brainrot, tung tung, mewing.
+\end{itemize}
+
+\section{Links}\label{app:links}
+\begin{itemize}
+\item \href{\githuburl}{GitHub}: code for data collection, exploration and this report (\texttt{final-report/})
+\item \href{\datasetsurl}{Datasets}
+\item \href{https://arctic-shift.photon-reddit.com}{Arctic Shift API} (Reddit)
+\item \href{https://www.kaggle.com/datasets/souvikahmed071/social-media-and-mental-health}{Social Media and Mental Health} (Kaggle)
+\item \href{https://osf.io/u9f6h/}{Doomscrolling Study 3} (OSF; Sharma, Lee \& Johnson, 2022)
+\end{itemize}
+
+\end{document}

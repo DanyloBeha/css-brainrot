@@ -1,0 +1,69 @@
+{
+  "n": 240,
+  "accuracy": 0.44583333333333336,
+  "acc_ci": [
+    0.3875,
+    0.5083333333333333
+  ],
+  "macro_f1": 0.44352044352044345,
+  "macro_ci": [
+    0.382631461152214,
+    0.5046552102384596
+  ],
+  "f1": {
+    "negative": 0.4459459459459459,
+    "neutral": 0.3846153846153845,
+    "positive": 0.5
+  },
+  "kappa": NaN,
+  "kappa_n": 0,
+  "confusion": [
+    [
+      33,
+      11,
+      32
+    ],
+    [
+      34,
+      30,
+      43
+    ],
+    [
+      5,
+      8,
+      44
+    ]
+  ],
+  "mean_compound_by_gold": {
+    "negative": -0.032,
+    "neutral": 0.047,
+    "positive": 0.476
+  },
+  "keyword_precision": {
+    "brainrot slang": 0.967,
+    "crisis words": 0.4,
+    "doomscroll": 1.0,
+    "event: COVID-19": 0.967,
+    "event: Gaza": 0.6,
+    "event: Kirk": 0.733,
+    "event: Ukraine": 0.133
+  },
+  "keyword_n": {
+    "brainrot slang": 30,
+    "crisis words": 30,
+    "doomscroll": 30,
+    "event: COVID-19": 30,
+    "event: Gaza": 30,
+    "event: Kirk": 30,
+    "event: Ukraine": 30
+  },
+  "keyword_kappa": NaN,
+  "keyword_errors": {
+    "brainrot slang": "skibidi",
+    "crisis words": "crisis, invasion, recession, shooting",
+    "event: COVID-19": "pandemic",
+    "event: Gaza": "israel, israelis, palestine",
+    "event: Kirk": "assassinate, assassinated, assassination, kirk",
+    "event: Ukraine": "invasion, putin, russia, russian"
+  }
+}

@@ -1,0 +1,14 @@
+\begin{table}[H]\centering\small
+\caption{Check of automatic labels on a blind random sample labelled by an AI model (Claude). Left: VADER tone class against the reference label ($n=240$ comments; accuracy 0.45 [0.39, 0.51], macro-F1 0.44). Right: share of keyword matches used in the counted sense.}
+\label{tab:validation}
+\begin{tabular}{@{}lrrr@{\hspace{2.2em}}lr@{}}\toprule
+\multicolumn{4}{@{}l}{\textbf{VADER class}} & \multicolumn{2}{l@{}}{\textbf{Keyword precision}}\\
+Reference & neg. & neu. & pos. & Lexicon & Precision (n)\\\midrule
+negative & 33 & 11 & 32 & brainrot slang & 97\% (30)\\
+neutral & 34 & 30 & 43 & crisis words & 40\% (30)\\
+positive & 5 & 8 & 44 & doomscroll & 100\% (30)\\
+ & & & & event: COVID-19 & 97\% (30)\\
+ & & & & event: Gaza & 60\% (30)\\
+ & & & & event: Kirk & 73\% (30)\\
+ & & & & event: Ukraine & 13\% (30)\\
+\bottomrule\end{tabular}\end{table}
