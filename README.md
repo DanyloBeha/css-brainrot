@@ -84,16 +84,25 @@ The final report additionally needs a LaTeX distribution with `pdflatex`.
    python arctic_download.py --out ../../exploratory-data-analysis/data/reddit_arctic --totals --comments --posts
    ```
    Run `python arctic_download.py --help` for all options (batches, full months, status).
-2. **Rebuild the cleaned data and aggregate tables** (about 10 min):
+2. **Clean the survey datasets** (HW #2), or take the cleaned CSVs from Google Drive instead:
+   ```bash
+   cd dataset-collection
+   python src/clean_dataset.py         # data/raw/*.csv (Doomscrolling Study 2/3, Social Media Addiction, Reels) -> data/clean/
+   ```
+   Then run `dataset-collection/notebooks/clean_kaggle_part2.ipynb` with `smmh.csv`, `sleep_doomscrolling_habits.csv`
+   and `Student Social Media And Mental Health Impact.csv` next to it; it writes `smmh_clean.csv`,
+   `sleep_doomscrolling_habits_clean.csv` and `student_sm_clean.csv`. Copy all cleaned CSVs into
+   `exploratory-data-analysis/data/`.
+3. **Rebuild the cleaned Reddit data and aggregate tables** (about 10 min):
    ```bash
    cd exploratory-data-analysis
    python -m src.run_pipeline              # or single steps: python -m src.run_pipeline events csv
    ```
-3. **Run the notebooks** in `exploratory-data-analysis/notebooks/`: `eda.ipynb` (H1, H2, H3, questionnaire) and
+4. **Run the notebooks** in `exploratory-data-analysis/notebooks/`: `eda.ipynb` (H1, H2, H3, questionnaire) and
    `eda_wellbeing.ipynb` (H2 on the SMMH survey). Their paths are relative to `exploratory-data-analysis/`; the
    first code cell switches there when opened from `notebooks/`.
-4. **Rebuild the final report**: see [final-report/README.md](final-report/README.md).
-5. Optional: **export a notebook to PDF** without code cells:
+5. **Rebuild the final report**: see [final-report/README.md](final-report/README.md).
+6. Optional: **export a notebook to PDF** without code cells:
    ```bash
    jupyter nbconvert --to pdf exploratory-data-analysis/notebooks/eda.ipynb --no-input --no-prompt --template-file exploratory-data-analysis/templates/clean.tex.j2
    ```
@@ -106,8 +115,12 @@ css-brainrot/
 │   ├── src/
 │   │   ├── arctic_download.py         # samples Reddit comments and posts from the Arctic Shift API -> Parquet
 │   │   ├── extract_subreddits.py      # extracts subreddits from full Pushshift dumps (plan A, before the drive crashed)
-│   │   └── clean_dataset.py           # cleans the Kaggle / OSF survey CSVs
-│   ├── notebooks/                     # first look at the Reddit and Kaggle data, Kaggle cleaning
+│   │   └── clean_dataset.py           # cleans the OSF / Kaggle survey CSVs (data/raw -> data/clean)
+│   ├── notebooks/
+│   │   ├── exploration_reddit.ipynb   # first look at the Reddit sample
+│   │   ├── exploration_kaggle.ipynb   # first look at the survey datasets
+│   │   └── clean_kaggle_part2.ipynb   # cleans the SMMH, sleep and student survey CSVs
+│   ├── data/                          # local only: raw/ and clean/ survey CSVs
 │   └── docs/H2_FightClub.pdf          # HW #2 report
 │
 ├── exploratory-data-analysis/         # HW #3: exploratory analysis
@@ -120,7 +133,8 @@ css-brainrot/
 │   ├── data/aggregates/               # small tables the notebooks and report read (the rest of data/ stays local)
 │   ├── fonts/                         # Jost font for the charts (OFL)
 │   ├── templates/clean.tex.j2         # nbconvert template for the PDF export
-│   └── docs/                          # HW #3 reports (3_0_1.pdf, 3_1.pdf)
+│   └── docs/                          # two separate HW #3 submissions: 3_0_1.pdf (earlier EDA submission)
+│                                      # and 3_1.pdf (final EDA report)
 │
 ├── final-report/                      # HW #4 report and exam presentation
 │   ├── src/                           # statistics, LaTeX tables, figure extraction
