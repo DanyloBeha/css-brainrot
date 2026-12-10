@@ -1,0 +1,9 @@
+# Store text files with LF and check them out with LF on every OS (Mac and Windows teammates)
+* text=auto eol=lf
+
+# Binary files: never touch line endings, no text diffs
+*.pdf binary
+*.png binary
+*.parquet binary
+*.ttf binary
+*.otf binary
