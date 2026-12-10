@@ -1,3 +1,20 @@
+# Python / Jupyter
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Data: raw and row-level data stay local (download link in README); only small aggregate tables are tracked
 *.csv
+*.sqlite
 reddit_arctic/
 derived/
+exploratory-data-analysis/data/processed/
+exploratory-data-analysis/data/external/
+exploratory-data-analysis/outputs/
