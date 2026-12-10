@@ -18,3 +18,11 @@ derived/
 exploratory-data-analysis/data/processed/
 exploratory-data-analysis/data/external/
 exploratory-data-analysis/outputs/
+
+# Final report: LaTeX build files; labelled validation samples contain raw Reddit comment text
+final-report/report/*.aux
+final-report/report/*.log
+final-report/report/*.out
+final-report/report/*.toc
+final-report/report/main.pdf
+final-report/validation/

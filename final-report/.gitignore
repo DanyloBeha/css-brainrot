@@ -1,7 +1,0 @@
-report/*.aux
-report/*.log
-report/*.out
-report/*.toc
-report/main.pdf
-validation/
-__pycache__/
