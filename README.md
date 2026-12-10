@@ -90,8 +90,8 @@ The final report additionally needs a LaTeX distribution with `pdflatex`.
    python -m src.run_pipeline              # or single steps: python -m src.run_pipeline events csv
    ```
 3. **Run the notebooks** in `exploratory-data-analysis/notebooks/`: `eda.ipynb` (H1, H2, H3, questionnaire) and
-   `eda_h3.ipynb` (H2 on the SMMH survey; the name comes from the old hypothesis numbering). Their paths are
-   relative to `exploratory-data-analysis/`; the first code cell switches there when opened from `notebooks/`.
+   `eda_wellbeing.ipynb` (H2 on the SMMH survey). Their paths are relative to `exploratory-data-analysis/`; the
+   first code cell switches there when opened from `notebooks/`.
 4. **Rebuild the final report**: see [final-report/README.md](final-report/README.md).
 5. Optional: **export a notebook to PDF** without code cells:
    ```bash
@@ -113,7 +113,7 @@ css-brainrot/
 ├── exploratory-data-analysis/         # HW #3: exploratory analysis
 │   ├── notebooks/
 │   │   ├── eda.ipynb                  # main notebook: H1 discourse, H2 wellbeing, H3 crises, questionnaire
-│   │   └── eda_h3.ipynb               # H2 on the Social Media and Mental Health survey
+│   │   └── eda_wellbeing.ipynb        # H2 on the Social Media and Mental Health survey
 │   ├── src/                           # Reddit pipeline: run_pipeline.py runs the steps in order: cleaning
 │   │                                  # (io_reddit, validate), aggregates, text mining (textmining, lexicons),
 │   │                                  # event study (events, sessions)

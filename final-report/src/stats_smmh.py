@@ -1,4 +1,4 @@
-"""H2 evidence on the Social Media and Mental Health survey (real data), reproducing eda_h3.ipynb with 95% CIs."""
+"""H2 evidence on the Social Media and Mental Health survey (real data), reproducing eda_wellbeing.ipynb with 95% CIs."""
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -19,7 +19,7 @@ def boot_diff(a, b, n=4000, seed=9):
 def main():
     df = pd.read_csv(DATA / "smmh_clean.csv")
     df["time_rank"] = df["avg_daily_time_social_media"].map({t: i + 1 for i, t in enumerate(TIME_ORDER)})
-    # same index as eda_h3.ipynb: mean of three loss-of-control items
+    # same index as eda_wellbeing.ipynb: mean of three loss-of-control items
     df["addiction_raw"] = df[["use_without_purpose", "distracted_when_busy", "restless_without_sm"]].mean(axis=1)
 
     corr = {}
