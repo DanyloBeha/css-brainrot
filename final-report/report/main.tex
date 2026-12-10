@@ -8,8 +8,8 @@
 \usepackage[skins]{tcolorbox}
 \usepackage{hyperref}
 
-% All figures are original outputs of our exploratory notebooks (copied by analysis/extract_eda_figures.py)
-\graphicspath{{../figures/eda/}}
+% All figures are original outputs of our exploratory notebooks (copied by src/extract_eda_figures.py)
+\graphicspath{{../figures/}}
 \hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!70!black,
   pdftitle={The Brainrot Paradox: Doomscrolling Correlates with Worse Wellbeing and Attention but Not with Linguistic Decline},pdfauthor={FightClub: Danylo Beha, Ivan Krutkevych, Daria Zasko}}
 \captionsetup{font=small,labelfont=bf,labelsep=colon,skip=6pt}
@@ -33,7 +33,7 @@
   \IfFileExists{generated/validation_text.tex}{\input{generated/validation_text.tex}}{%
   \begin{tcolorbox}[colback=orange!6,colframe=orange!70!black,boxrule=0.6pt,arc=0pt,left=6pt,right=6pt]
   \small\textbf{Validation results pending.} Fill \texttt{validation/sentiment\_sheet.csv} and
-  \texttt{validation/keyword\_sheet.csv}, then run \texttt{analysis/validation\_score.py}.
+  \texttt{validation/keyword\_sheet.csv}, then run \texttt{src/validation\_score.py}.
   \end{tcolorbox}}}
 
 \begin{document}
@@ -562,7 +562,7 @@ sessions.}{fig:sessions}
 
 \FloatBarrier
 \section{Within-Community Trends}\label{app:trends}
-\IfFileExists{generated/trends_table.tex}{{\footnotesize\setlength{\tabcolsep}{4pt}\input{generated/trends_table.tex}}}{Run \texttt{analysis/tables.py}.}
+\IfFileExists{generated/trends_table.tex}{{\footnotesize\setlength{\tabcolsep}{4pt}\input{generated/trends_table.tex}}}{Run \texttt{src/tables.py}.}
 
 \section{Keyword Lists}\label{app:lexicons}
 All matching is case-insensitive on whole words; rates are hits per 10{,}000 words.

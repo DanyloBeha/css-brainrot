@@ -1,14 +1,15 @@
 """Copy the report figures out of the exploratory notebooks, byte for byte (no re-drawing).
 
 Sources:
-  eda     - exploratory-data-analysis/eda.ipynb (working tree; figures of the 3_1 report: H1, H3, questionnaire)
-  eda_h3  - exploratory-data-analysis/eda_h3.ipynb on branch origin/eda/h3 (H2 on the real SMMH survey)
+  eda     - exploratory-data-analysis/eda.ipynb (figures of the 3_1 report: H1, H3, questionnaire)
+  eda_h3  - exploratory-data-analysis/eda_h3.ipynb (H2 on the real SMMH survey)
+
+Output: final-report/figures/*.png (the folder report/main.tex reads from).
 """
 import base64
 import json
-import subprocess
 
-from common import EDA, FIG, ROOT
+from common import EDA, FIG
 
 # (source, cell index, image index within the cell) -> file name used in report/main.tex
 FIGURES = {
@@ -44,10 +45,7 @@ FIGURES = {
 
 
 def load_notebooks():
-    eda = json.loads((EDA / "eda.ipynb").read_text(encoding="utf-8"))
-    raw = subprocess.run(["git", "show", "origin/eda/h3:exploratory-data-analysis/eda_h3.ipynb"], cwd=ROOT,
-                         capture_output=True, check=True).stdout
-    return {"eda": eda, "eda_h3": json.loads(raw.decode("utf-8"))}
+    return {name: json.loads((EDA / f"{name}.ipynb").read_text(encoding="utf-8")) for name in ("eda", "eda_h3")}
 
 
 def images(nb, cell):
@@ -56,13 +54,11 @@ def images(nb, cell):
 
 def main():
     nbs = load_notebooks()
-    out = FIG / "eda"
-    out.mkdir(exist_ok=True)
-    for old in out.glob("*.png"):
+    for old in FIG.glob("*.png"):
         old.unlink()
     for (src, cell, k), name in FIGURES.items():
-        (out / f"{name}.png").write_bytes(base64.b64decode(images(nbs[src], cell)[k]))
-    print(f"copied {len(FIGURES)} figures to {out}")
+        (FIG / f"{name}.png").write_bytes(base64.b64decode(images(nbs[src], cell)[k]))
+    print(f"copied {len(FIGURES)} figures to {FIG}")
 
 
 if __name__ == "__main__":
