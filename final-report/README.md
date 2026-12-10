@@ -8,8 +8,8 @@ Deliverables:
 
 All figures in the report are the original charts from our exploratory notebooks, copied byte for byte from their
 saved outputs:
-- `exploratory-data-analysis/eda.ipynb`: H1 (discourse), H3 (crises) and the questionnaire
-- `exploratory-data-analysis/eda_h3.ipynb`: H2 (wellbeing) on the Social Media and Mental Health survey
+- `exploratory-data-analysis/notebooks/eda.ipynb`: H1 (discourse), H3 (crises) and the questionnaire
+- `exploratory-data-analysis/notebooks/eda_h3.ipynb`: H2 (wellbeing) on the Social Media and Mental Health survey
 
 No figure or result uses the synthetic Kaggle datasets. The additional statistics (confidence intervals, random-date
 baselines, composition decomposition) appear in the evidence tables.

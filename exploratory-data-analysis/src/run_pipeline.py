@@ -1,8 +1,8 @@
 """Rebuild the Reddit tables the notebooks read, from the raw Arctic Shift dump.
 
 Usage (from exploratory-data-analysis/):
-    python run_pipeline.py                 # all steps, about 10 min
-    python run_pipeline.py events csv      # only some steps
+    python -m src.run_pipeline             # all steps, about 10 min
+    python -m src.run_pipeline events csv  # only some steps
 
 Steps, in order:
     clean       data/reddit_arctic/ -> data/processed/*.parquet (cleaned rows, common schema) + schema checks

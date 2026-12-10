@@ -16,6 +16,7 @@ Thumbs.db
 reddit_arctic/
 derived/
 exploratory-data-analysis/data/processed/
+exploratory-data-analysis/data/*.png
 exploratory-data-analysis/data/external/
 exploratory-data-analysis/outputs/
 

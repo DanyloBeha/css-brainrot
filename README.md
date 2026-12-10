@@ -56,9 +56,9 @@ Place the downloaded data like this:
 ```
 exploratory-data-analysis/data/
 ├── reddit_arctic/        # raw Reddit dump from arctic_download.py (comments/, submissions/, _monthly_totals.csv)
-├── processed/            # built by run_pipeline.py
-├── derived/              # built by eda.ipynb (H1 monthly text metrics)
-├── aggregates/           # tracked in git, rebuilt by run_pipeline.py
+├── processed/            # built by src/run_pipeline.py
+├── derived/              # built by notebooks/eda.ipynb (H1 monthly text metrics)
+├── aggregates/           # tracked in git, rebuilt by src/run_pipeline.py
 └── *.csv                 # survey datasets (smmh_clean.csv, Doomscrolling_Study3_Dataset.csv, ...)
 ```
 
@@ -87,14 +87,15 @@ The final report additionally needs a LaTeX distribution with `pdflatex`.
 2. **Rebuild the cleaned data and aggregate tables** (about 10 min):
    ```bash
    cd exploratory-data-analysis
-   python run_pipeline.py              # or single steps: python run_pipeline.py events csv
+   python -m src.run_pipeline              # or single steps: python -m src.run_pipeline events csv
    ```
-3. **Run the notebooks** from `exploratory-data-analysis/`: `eda.ipynb` (H1, H2, H3, questionnaire) and
-   `eda_h3.ipynb` (H2 on the SMMH survey; the name comes from the old hypothesis numbering).
+3. **Run the notebooks** in `exploratory-data-analysis/notebooks/`: `eda.ipynb` (H1, H2, H3, questionnaire) and
+   `eda_h3.ipynb` (H2 on the SMMH survey; the name comes from the old hypothesis numbering). Their paths are
+   relative to `exploratory-data-analysis/`; the first code cell switches there when opened from `notebooks/`.
 4. **Rebuild the final report**: see [final-report/README.md](final-report/README.md).
 5. Optional: **export a notebook to PDF** without code cells:
    ```bash
-   jupyter nbconvert --to pdf exploratory-data-analysis/eda.ipynb --no-input --no-prompt --template-file exploratory-data-analysis/clean.tex.j2
+   jupyter nbconvert --to pdf exploratory-data-analysis/notebooks/eda.ipynb --no-input --no-prompt --template-file exploratory-data-analysis/templates/clean.tex.j2
    ```
 
 ## Repository structure
@@ -110,14 +111,15 @@ css-brainrot/
 │   └── docs/H2_FightClub.pdf          # HW #2 report
 │
 ├── exploratory-data-analysis/         # HW #3: exploratory analysis
-│   ├── eda.ipynb                      # main notebook: H1 discourse, H2 wellbeing, H3 crises, questionnaire
-│   ├── eda_h3.ipynb                   # H2 on the Social Media and Mental Health survey
-│   ├── run_pipeline.py                # runs the steps in src/ in order
-│   ├── src/                           # Reddit pipeline: cleaning (io_reddit, validate), aggregates,
-│   │                                  # text mining (textmining, lexicons), event study (events, sessions)
+│   ├── notebooks/
+│   │   ├── eda.ipynb                  # main notebook: H1 discourse, H2 wellbeing, H3 crises, questionnaire
+│   │   └── eda_h3.ipynb               # H2 on the Social Media and Mental Health survey
+│   ├── src/                           # Reddit pipeline: run_pipeline.py runs the steps in order: cleaning
+│   │                                  # (io_reddit, validate), aggregates, text mining (textmining, lexicons),
+│   │                                  # event study (events, sessions)
 │   ├── data/aggregates/               # small tables the notebooks and report read (the rest of data/ stays local)
 │   ├── fonts/                         # Jost font for the charts (OFL)
-│   ├── clean.tex.j2                   # nbconvert template for the PDF export
+│   ├── templates/clean.tex.j2         # nbconvert template for the PDF export
 │   └── docs/                          # HW #3 reports (3_0_1.pdf, 3_1.pdf)
 │
 ├── final-report/                      # HW #4 report and exam presentation

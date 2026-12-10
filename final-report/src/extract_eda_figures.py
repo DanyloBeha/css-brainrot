@@ -1,8 +1,8 @@
 """Copy the report figures out of the exploratory notebooks, byte for byte (no re-drawing).
 
 Sources:
-  eda     - exploratory-data-analysis/eda.ipynb (figures of the 3_1 report: H1, H3, questionnaire)
-  eda_h3  - exploratory-data-analysis/eda_h3.ipynb (H2 on the real SMMH survey)
+  eda     - exploratory-data-analysis/notebooks/eda.ipynb (figures of the 3_1 report: H1, H3, questionnaire)
+  eda_h3  - exploratory-data-analysis/notebooks/eda_h3.ipynb (H2 on the real SMMH survey)
 
 Output: final-report/figures/*.png (the folder report/main.tex reads from).
 """
@@ -45,7 +45,7 @@ FIGURES = {
 
 
 def load_notebooks():
-    return {name: json.loads((EDA / f"{name}.ipynb").read_text(encoding="utf-8")) for name in ("eda", "eda_h3")}
+    return {name: json.loads((EDA / "notebooks" / f"{name}.ipynb").read_text(encoding="utf-8")) for name in ("eda", "eda_h3")}
 
 
 def images(nb, cell):
